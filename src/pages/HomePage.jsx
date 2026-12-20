@@ -4,7 +4,6 @@ import ProductGrid from '../components/ProductGrid';
 import { useProducts } from '../lib/catalogue';
 import { readRecentlyViewed, readWishlist, subscribeCustomerLists } from '../lib/customerLists';
 import { useEffect, useState } from 'react';
-import { supabase } from '../lib/supabase';
 
 const heroImage = `${import.meta.env.BASE_URL}oorja-hero.png`;
 const collections = [
@@ -19,17 +18,10 @@ export default function HomePage() {
   const newArrivals = products.filter(product => product.available && !product.sold && product.is_new_arrival).slice(0, 4);
   const [savedIds, setSavedIds] = useState(readWishlist);
   const [recentIds, setRecentIds] = useState(readRecentlyViewed);
-  const [bestsellerIds, setBestsellerIds] = useState([]);
   useEffect(() => subscribeCustomerLists(() => { setSavedIds(readWishlist()); setRecentIds(readRecentlyViewed()); }), []);
-  useEffect(() => {
-    if (!supabase) return undefined;
-    let active = true;
-    supabase.rpc('public_bestseller_product_ids').then(({ data, error: queryError }) => { if (active && !queryError) setBestsellerIds((data || []).map(row => String(row.product_id))); });
-    return () => { active = false; };
-  }, []);
   const savedProducts = savedIds.map(id => products.find(product => String(product.id) === id)).filter(product => product?.available && !product.sold).slice(0, 4);
   const recentProducts = recentIds.map(id => products.find(product => String(product.id) === id)).filter(product => product?.available && !product.sold).slice(0, 4);
-  const bestsellerProducts = bestsellerIds.map(id => products.find(product => String(product.id) === id)).filter(product => product?.available && !product.sold);
+  const bestsellerProducts = products.filter(product => product.is_bestseller && product.available && !product.sold);
   const galleryProducts = products.filter(product => product.available && !product.sold && product.image_urls?.length).slice(0, 6);
   return <>
     <section className="home-hero"><div className="home-hero-photo" style={{ backgroundImage: `url("${heroImage}")` }} role="img" aria-label="OORJA Indian ethnic wear campaign"/><div className="home-hero-wash"/><div className="home-hero-copy"><p className="eyebrow"><span/> ROOTED IN HERITAGE, MADE FOR TODAY</p><h1>Wear the<br/><em>occasion.</em></h1><p>A considered collection of Indian wear for the moments that become memories.</p><Link className="button button-dark" to="/shop">Discover the collection <ArrowRight size={16}/></Link><span className="hero-note">PIECES TO TREASURE · MOMENTS TO REMEMBER</span></div><div className="hero-side-note">THE ART OF DRESSING WELL <span>—</span> EST. WITH LOVE</div><div className="hero-stamp"><span>THE</span><b>O</b><span>EDIT</span></div></section>

@@ -19,13 +19,17 @@ export function useProducts() {
     const { data, error: queryError } = await supabase.from('products').select('*').order('created_at', { ascending: false });
     if (queryError) setError(queryError.message);
     else {
-      const { data: statuses, error: statusError } = await supabase.rpc('public_product_stock_status');
+      const [{ data: statuses, error: statusError }, { data: bestSellers }] = await Promise.all([
+        supabase.rpc('public_product_stock_status'),
+        supabase.rpc('public_bestseller_product_ids'),
+      ]);
       const statusRows = statuses || []; const statusById = new Map();
+      const bestsellerIds = new Set((bestSellers || []).map(row => String(row.product_id)));
       for (const row of statusRows) {
         const current = statusById.get(row.product_id); const rank = { 'In Stock': 2, 'Low Stock': 1, 'Out of Stock': 0 };
         if (!current || rank[row.stock_status] > rank[current]) statusById.set(row.product_id, row.stock_status);
       }
-      setProducts((data || []).map(product => ({ ...product, stock_status: statusById.get(product.id) || 'Out of Stock', stock_variants: statusRows.filter(row => row.product_id === product.id) })));
+      setProducts((data || []).map(product => ({ ...product, is_bestseller: bestsellerIds.has(String(product.id)), stock_status: statusById.get(product.id) || 'Out of Stock', stock_variants: statusRows.filter(row => row.product_id === product.id) })));
       if (statusError) setError(statusError.message); else setError('');
     }
     setLoading(false);
