@@ -20,7 +20,7 @@ function DocumentTitle(){
   const {pathname}=useLocation();
   useEffect(()=>{
     const title=pathname.startsWith('/product/')?'Piece details':pathname==='/new-arrivals'?'New Arrivals':pathname==='/shop'?'Shop':pathname==='/about'?'About Us':pathname==='/contact'?'Contact':pathname==='/wishlist'?'Wishlist':pathname==='/shipping'?'Shipping':pathname==='/returns'?'Returns':pathname==='/privacy'?'Privacy':pathname==='/terms'?'Terms':pathname==='/admin'?'Owner Studio':'Home';
-    document.title=`${title} | OORJA â€” House of Ethnic Wear`;
+    document.title=`${title} | OORJA — House of Ethnic Wear`;
   },[pathname]);
   return null;
 }
