@@ -9,7 +9,7 @@ npm ci
 npm run dev
 ```
 
-For a local Supabase connection, copy `.env.example` to `.env.local` and fill in the project URL and publishable anon key. Never put a Supabase service role key in this frontend or in GitHub Actions.
+For a local Supabase connection, copy `.env.example` to `.env.local` and fill in the project URL and publishable key. Never put a Supabase service role key in this frontend or in GitHub Actions.
 
 ## Supabase setup
 
@@ -25,9 +25,9 @@ For a local Supabase connection, copy `.env.example` to `.env.local` and fill in
 
    App metadata is controlled by Supabase and cannot be changed by the signed-in user. Ask each owner to sign out and back in after granting the role so their session receives the updated claim.
 4. In **Authentication → URL Configuration**, set the Site URL to `https://<github-username>.github.io/oorja/`. Add that same address to the Redirect URLs list.
-5. Add the Supabase project URL and anon/publishable key to local `.env.local` for local testing.
+5. Add the Supabase project URL and publishable key to local `.env.local` for local testing.
 
-The browser bundle only receives the public anon key. RLS controls product visibility and owner mutations. Public visitors can read available, unsold items; authenticated admins can manage all products and upload/delete images. The service role key must never be exposed.
+The browser bundle only receives the public publishable key. RLS controls product visibility and owner mutations. Public visitors can read available, unsold items; authenticated admins can manage all products and upload/delete images. The service role key must never be exposed.
 
 ## GitHub Pages deployment
 
@@ -35,10 +35,10 @@ The browser bundle only receives the public anon key. RLS controls product visib
 2. In the repository, open **Settings → Pages → Build and deployment** and choose **GitHub Actions** as the source.
 3. Open **Settings → Secrets and variables → Actions → Variables** and add:
    - `VITE_SUPABASE_URL` — the project URL from Supabase Project Settings → API.
-   - `VITE_SUPABASE_ANON_KEY` — the anon/publishable key from the same page.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` — the publishable key from the same page.
 4. Push to `main`, or run **Deploy OORJA to GitHub Pages** from the Actions tab. The workflow installs dependencies, builds with the `/oorja/` Vite base path and publishes `dist` to Pages.
 5. Visit `https://<github-username>.github.io/oorja/` and sign in through **Owner Login** in the footer.
 
-The included `404.html` restores deep links on GitHub Pages, and React Router uses the Vite base path as its basename. Static assets use `import.meta.env.BASE_URL`, so they resolve from the `/oorja/` project site. GitHub Actions variables are public build-time values; that is appropriate for the Supabase anon key because database and storage access are enforced by RLS. Do not add a service role key to repository variables, secrets, or frontend environment files.
+The included `404.html` restores deep links on GitHub Pages, and React Router uses the Vite base path as its basename. Static assets use `import.meta.env.BASE_URL`, so they resolve from the `/oorja/` project site. GitHub Actions variables are public build-time values; that is appropriate for the Supabase publishable key because database and storage access are enforced by RLS. Do not add a service role key to repository variables, secrets, or frontend environment files.
 
 No payment processor or paid API is used. Product data is stored in Supabase rather than seeded into the app. Product edits are reflected through Supabase realtime subscriptions and normal catalogue refreshes.
