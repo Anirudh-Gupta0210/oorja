@@ -1,0 +1,4 @@
+import { useEffect, useState } from 'react';
+import { Heart } from 'lucide-react';
+import { readWishlist, subscribeCustomerLists, toggleWishlist } from '../lib/customerLists';
+export default function WishlistButton({product}){const [saved,setSaved]=useState(()=>readWishlist().includes(String(product.id)));useEffect(()=>subscribeCustomerLists(()=>setSaved(readWishlist().includes(String(product.id)))),[product.id]);return <button className={`detail-wishlist ${saved?'is-saved':''}`} type="button" aria-pressed={saved} aria-label={saved?`Remove ${product.name} from wishlist`:`Save ${product.name} to wishlist`} onClick={()=>setSaved(toggleWishlist(product.id).includes(String(product.id)))}><Heart size={18} fill={saved?'currentColor':'none'}/>{saved?'Saved to wishlist':'Save to wishlist'}</button>}
