@@ -15,7 +15,9 @@ For a local Supabase connection, copy `.env.example` to `.env.local` and fill in
 
 1. Create a Supabase project on the free plan.
 2. Run `supabase/schema.sql` in the Supabase SQL Editor. This creates the catalogue table, enables RLS, restricts writes and image uploads to admin-role accounts, and enables product change events for realtime updates.
-3. In Supabase Authentication, create a login for each owner. Grant the `admin` app metadata role to each account from the SQL Editor, replacing the emails below:
+3. For an existing project, run `supabase/migrations/20261220_inventory.sql` in the SQL Editor after the catalogue schema. It is additive: it preserves products and images, initializes existing size/colour combinations at zero stock, creates private per-variant inventory and movement history, and adds admin-checked atomic RPCs. Public visitors receive availability labels only; exact quantities stay behind admin RLS. After it runs, owners should record their physical counts in **Admin → Inventory**.
+4. Run `supabase/migrations/20261221_product_management.sql` after the inventory migration. It adds material, discount pricing, negotiation, featured and new-arrival fields without altering existing product data. The existing product RLS continues to restrict changes to authenticated admins.
+5. In Supabase Authentication, create a login for each owner. Grant the `admin` app metadata role to each account from the SQL Editor, replacing the emails below:
 
    ```sql
    update auth.users
@@ -24,8 +26,8 @@ For a local Supabase connection, copy `.env.example` to `.env.local` and fill in
    ```
 
    App metadata is controlled by Supabase and cannot be changed by the signed-in user. Ask each owner to sign out and back in after granting the role so their session receives the updated claim.
-4. In **Authentication → URL Configuration**, set the Site URL to `https://<github-username>.github.io/oorja/`. Add that same address to the Redirect URLs list.
-5. Add the Supabase project URL and publishable key to local `.env.local` for local testing.
+6. In **Authentication → URL Configuration**, set the Site URL to `https://<github-username>.github.io/oorja/`. Add that same address to the Redirect URLs list.
+7. Add the Supabase project URL and publishable key to local `.env.local` for local testing.
 
 The browser bundle only receives the public publishable key. RLS controls product visibility and owner mutations. Public visitors can read available, unsold items; authenticated admins can manage all products and upload/delete images. The service role key must never be exposed.
 

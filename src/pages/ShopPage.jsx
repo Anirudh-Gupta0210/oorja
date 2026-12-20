@@ -11,10 +11,10 @@ export default function ShopPage({ arrivals = false }) {
   const selectedCategory = params.get('category') || 'All pieces';
   const categories = useMemo(() => [...new Set(products.map(p => p.category).filter(Boolean))], [products]);
   const filtered = useMemo(() => {
-    let result = products.filter(p => p.available && !p.sold);
+    let result = products.filter(p => p.available && !p.sold && (!arrivals || p.is_new_arrival));
     if (selectedCategory !== 'All pieces') result = result.filter(p => p.category === selectedCategory);
     if (query) result = result.filter(p => `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query.trim().toLowerCase()));
-    return arrivals ? result.slice(0, 12) : result;
+    return result;
   }, [products, selectedCategory, query, arrivals]);
   const heading = arrivals ? 'New arrivals' : 'The collection';
   return <section className="catalogue-page page-wrap">

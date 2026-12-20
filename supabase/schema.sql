@@ -6,12 +6,17 @@ create table if not exists public.products (
   name text not null,
   category text not null,
   description text not null default '',
+  material text not null default '',
   price numeric(10,2) not null check (price >= 0),
+  discount_price numeric(10,2) constraint products_discount_price_valid check (discount_price is null or (discount_price >= 0 and discount_price < price)),
   sizes text[] not null default '{}',
   colours text[] not null default '{}',
   image_urls text[] not null default '{}',
   available boolean not null default true,
   sold boolean not null default false,
+  negotiation_enabled boolean not null default false,
+  featured boolean not null default false,
+  is_new_arrival boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
