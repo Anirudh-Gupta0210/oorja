@@ -1,0 +1,10 @@
+import { ArrowRight, Flower2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+const heroImage=`${import.meta.env.BASE_URL}oorja-hero.png`;
+
+export default function AboutPage(){return <>
+  <section className="editorial-hero page-wrap"><div><span className="section-kicker">THE HEART OF OORJA</span><h1>Rooted in heritage.<br/><em>Made for today.</em></h1><p>Indian artistry, thoughtful detail, and the joy of finding something that feels like you.</p></div><div className="editorial-hero-image"><img src={heroImage} alt="A celebration of Indian craft and timeless dressing"/></div></section>
+  <section className="about-story page-wrap"><span className="section-kicker">OUR STORY</span><div className="about-story-grid"><h2>Clothing for<br/><em>your moments.</em></h2><div><span className="gold-rule"/><p>OORJA began with a simple thought: the pieces we wear should feel as special as the moments we wear them for. We bring together expressive colour, considered craft and details worth pausing for.</p><p>Our collection is handpicked with care, so dressing for a celebration, a gathering or an ordinary lovely day can feel personal and effortless.</p><Link className="text-link" to="/shop">Explore the collection <ArrowRight size={15}/></Link></div></div><Flower2 className="about-flower" aria-hidden="true"/></section>
+  <section className="about-values"><span className="section-kicker">A FEW THINGS WE BELIEVE</span><div className="values-grid"><article><span>01</span><h3>Craft has a feeling.</h3><p>It lives in the texture, the finish and the care behind every detail.</p></article><article><span>02</span><h3>Style is personal.</h3><p>The right piece is the one that lets you feel like yourself.</p></article><article><span>03</span><h3>Moments matter.</h3><p>We dress for the memories, the people and the joy around them.</p></article></div></section>
+  <section className="about-cta page-wrap"><span className="section-kicker">YOUR NEXT FAVOURITE MAY BE HERE</span><h2>Find your <em>something.</em></h2><Link className="button button-dark" to="/shop">Visit the collection <ArrowRight size={16}/></Link></section>
+</>}

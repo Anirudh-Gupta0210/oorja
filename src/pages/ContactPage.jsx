@@ -1,0 +1,9 @@
+import { ArrowRight, MessageCircle, Phone } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { MAIN_PHONE, SECONDARY_PHONE } from '../lib/catalogue';
+
+export default function ContactPage(){const general=encodeURIComponent('Namaste OORJA, I’d love some help finding the perfect piece.');return <section className="contact-page page-wrap">
+  <div className="contact-intro"><span className="section-kicker">WE’RE HERE FOR YOU</span><h1>Let’s find your<br/><em>perfect piece.</em></h1><p>Questions about fit, fabric or what to wear? Our team would love to help you choose.</p><Link className="text-link" to="/shop">Browse the collection <ArrowRight size={15}/></Link></div>
+  <div className="contact-options"><div className="contact-card"><span className="contact-icon"><MessageCircle size={21}/></span><span className="section-kicker">WHATSAPP · MAIN</span><h2>Let’s chat.</h2><p>Tell us what you’re looking for, and we’ll help you find a piece you love.</p><a className="button button-dark" href={`https://wa.me/91${MAIN_PHONE}?text=${general}`} target="_blank" rel="noreferrer">Message OORJA <ArrowRight size={16}/></a><a className="contact-number" href={`tel:+91${MAIN_PHONE}`}>+91 {MAIN_PHONE}</a></div><div className="contact-card contact-card-secondary"><span className="contact-icon"><Phone size={19}/></span><span className="section-kicker">A SECOND WAY TO REACH US</span><h2>We’re listening.</h2><p>Prefer another line? You can reach our team here as well.</p><a className="button button-outline" href={`https://wa.me/91${SECONDARY_PHONE}?text=${general}`} target="_blank" rel="noreferrer">WhatsApp OORJA <ArrowRight size={16}/></a><a className="contact-number" href={`tel:+91${SECONDARY_PHONE}`}>+91 {SECONDARY_PHONE}</a></div></div>
+  <div className="contact-note"><span>✳</span><p>We look forward to helping you find something special.</p></div>
+</section>}
