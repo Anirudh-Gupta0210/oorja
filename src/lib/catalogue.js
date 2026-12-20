@@ -1,6 +1,13 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from './supabase';
 
+export const PRODUCT_CATEGORIES = ['Kurtis', 'Leggings', 'Other Collections'];
+
+export function displayCategory(category) {
+  if (category === 'Kurtis' || category === 'Leggings') return category;
+  return 'Other Collections';
+}
+
 export function useProducts() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(Boolean(supabase));

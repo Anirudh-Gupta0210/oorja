@@ -2,17 +2,18 @@ import { Search, SlidersHorizontal, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import ProductGrid from '../components/ProductGrid';
-import { useProducts } from '../lib/catalogue';
+import { displayCategory, PRODUCT_CATEGORIES, useProducts } from '../lib/catalogue';
 
 export default function ShopPage({ arrivals = false }) {
   const { products, loading, error } = useProducts();
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState('');
-  const selectedCategory = params.get('category') || 'All pieces';
-  const categories = useMemo(() => [...new Set(products.map(p => p.category).filter(Boolean))], [products]);
+  const requestedCategory = params.get('category');
+  const selectedCategory = requestedCategory ? (PRODUCT_CATEGORIES.includes(requestedCategory) ? requestedCategory : 'Other Collections') : 'All pieces';
+  const categories = PRODUCT_CATEGORIES;
   const filtered = useMemo(() => {
     let result = products.filter(p => p.available && !p.sold && (!arrivals || p.is_new_arrival));
-    if (selectedCategory !== 'All pieces') result = result.filter(p => p.category === selectedCategory);
+    if (selectedCategory !== 'All pieces') result = result.filter(p => displayCategory(p.category) === selectedCategory);
     if (query) result = result.filter(p => `${p.name} ${p.category} ${p.description}`.toLowerCase().includes(query.trim().toLowerCase()));
     return result;
   }, [products, selectedCategory, query, arrivals]);

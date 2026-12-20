@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Flower2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { formatPrice, productWhatsAppUrl, useProducts } from '../lib/catalogue';
+import { displayCategory, formatPrice, productWhatsAppUrl, useProducts } from '../lib/catalogue';
 
 export default function ProductPage() {
   const { id } = useParams();
@@ -23,7 +23,7 @@ export default function ProductPage() {
   const enquiryProduct = { ...product, sizes: size ? [size] : [], colours: colour ? [colour] : [] };
   return <section className="product-detail page-wrap">
     <div className="product-detail-image-area"><div className="product-detail-image">{images.length ? <img src={images[imageIndex]} alt={`${product.name}${images.length > 1 ? `, image ${imageIndex + 1}` : ''}`}/> : <div className="product-placeholder"><Flower2 size={50}/><span>OORJA</span></div>}</div>{images.length > 1 && <div className="product-thumbnails" aria-label="Product photos">{images.map((src, index) => <button key={`${src}-${index}`} type="button" className={index === imageIndex ? 'selected' : ''} onClick={() => setImageIndex(index)} aria-label={`View product image ${index + 1}`}><img src={src} alt=""/></button>)}</div>}</div>
-    <div className="product-detail-copy"><Link className="back-link" to="/shop"><ArrowLeft size={15}/> Back to the collection</Link><span className="section-kicker">{product.category || 'THE OORJA EDIT'}</span><h1>{product.name}</h1><strong className="detail-price">{hasDiscount ? <><del>{formatPrice(product.price)}</del> {formatPrice(product.discount_price)}</> : formatPrice(product.price)}</strong><p className="detail-description">{product.description || 'A thoughtfully selected piece from OORJA. Reach out to us for details on fabric, fit and styling.'}</p>{product.material && <div className="detail-spec"><b>Material</b><span>{product.material}</span></div>}
+    <div className="product-detail-copy"><Link className="back-link" to="/shop"><ArrowLeft size={15}/> Back to the collection</Link><span className="section-kicker">{displayCategory(product.category)}</span><h1>{product.name}</h1><strong className="detail-price">{hasDiscount ? <><del>{formatPrice(product.price)}</del> {formatPrice(product.discount_price)}</> : formatPrice(product.price)}</strong><p className="detail-description">{product.description || 'A thoughtfully selected piece from OORJA. Reach out to us for details on fabric, fit and styling.'}</p>{product.material && <div className="detail-spec"><b>Material</b><span>{product.material}</span></div>}
       {product.sizes?.length > 0 && <label className="product-option">Size<select value={size} onChange={event => setSelectedSize(event.target.value)}>{product.sizes.map(option => <option key={option} value={option}>{option}</option>)}</select></label>}
       {product.colours?.length > 0 && <label className="product-option">Colour<select value={colour} onChange={event => setSelectedColour(event.target.value)}>{product.colours.map(option => <option key={option} value={option}>{option}</option>)}</select></label>}
       <div className={`availability availability-${availability.toLowerCase().replaceAll(' ', '-')}`}><span/>{availability}</div>
