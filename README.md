@@ -1,4 +1,4 @@
-# OORJA — House of Ethnic Wear
+﻿# OORJA — House of Ethnic Wear
 
 Responsive ethnic fashion catalogue built with React, Vite, Tailwind CSS and Supabase. The site is deployed exclusively on GitHub Pages at `https://<github-username>.github.io/oorja/`.
 
@@ -18,11 +18,12 @@ For a local Supabase connection, copy `.env.example` to `.env.local` and fill in
 3. For an existing project, run `supabase/migrations/20261220_inventory.sql` in the SQL Editor after the catalogue schema. It is additive: it preserves products and images, initializes existing size/colour combinations at zero stock, creates private per-variant inventory and movement history, and adds admin-checked atomic RPCs. Public visitors receive availability labels only; exact quantities stay behind admin RLS. After it runs, owners should record their physical counts in **Admin → Inventory**.
 4. Run `supabase/migrations/20261221_product_management.sql` after the inventory migration. It adds material, discount pricing, negotiation, featured and new-arrival fields without altering existing product data. The existing product RLS continues to restrict changes to authenticated admins.
 5. Run `supabase/migrations/20261222_sales.sql` after the product and inventory migrations. It adds an admin-only sales ledger and the atomic `record_sale` RPC. Recording a sale writes the sale, creates its stock movement, and reduces the chosen size/colour quantity in one transaction; WhatsApp enquiries do not alter stock. The migration is additive and keeps sale snapshots if a product is later removed.
-6. Create the first owner account in **Authentication → Users → Add user → Send invitation**. Enter the owner's email and send the invite. The owner sets their password using the email link; there is no public signup form and no password is stored in this repository.
-7. Open the Supabase SQL Editor, paste `supabase/setup_first_admin.sql`, replace its `owner_email` placeholder with the invited email, then run it. Repeat for each owner account. The script only merges `{"role":"admin"}` into Supabase's server-managed `raw_app_meta_data`; it does not modify RLS policies or require a service-role key.
-8. Ask the owner to sign in at `/oorja/admin` using the invited email and their newly created password. If they already had a session open, sign out and back in so Supabase issues a token containing the new admin role.
-9. In **Authentication → URL Configuration**, set the Site URL to `https://<github-username>.github.io/oorja/`. Add that same address to the Redirect URLs list.
-10. Add the Supabase project URL and publishable key to local `.env.local` for local testing.
+6. Run supabase/migrations/20261223_business_tools.sql after the sales migration. It adds generated unique product codes, owner-only activity history, staff permissions (staff can edit products, stock and sales; only owners can delete products), and a public-safe bestseller list that reveals IDs only. Existing catalogue, sales and stock data are preserved. To create staff access, invite the staff email in Supabase Authentication, run `supabase/setup_staff_account.sql` with that email, and ask them to sign in again.
+7. Create the first owner account in **Authentication → Users → Add user → Send invitation**. Enter the owner's email and send the invite. The owner sets their password using the email link; there is no public signup form and no password is stored in this repository.
+8. Open the Supabase SQL Editor, paste `supabase/setup_first_admin.sql`, replace its `owner_email` placeholder with the invited email, then run it. Repeat for each owner account. The script only merges `{"role":"admin"}` into Supabase's server-managed `raw_app_meta_data`; it does not modify RLS policies or require a service-role key.
+9. Ask the owner to sign in at `/oorja/admin` using the invited email and their newly created password. If they already had a session open, sign out and back in so Supabase issues a token containing the new admin role.
+10. In **Authentication → URL Configuration**, set the Site URL to `https://<github-username>.github.io/oorja/`. Add that same address to the Redirect URLs list.
+11. Add the Supabase project URL and publishable key to local `.env.local` for local testing.
 
 The browser bundle only receives the public publishable key. RLS controls product visibility and owner mutations. Public visitors can read available, unsold items; authenticated admins can manage all products and upload/delete images. The service role key must never be exposed.
 
