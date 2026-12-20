@@ -18,17 +18,11 @@ For a local Supabase connection, copy `.env.example` to `.env.local` and fill in
 3. For an existing project, run `supabase/migrations/20261220_inventory.sql` in the SQL Editor after the catalogue schema. It is additive: it preserves products and images, initializes existing size/colour combinations at zero stock, creates private per-variant inventory and movement history, and adds admin-checked atomic RPCs. Public visitors receive availability labels only; exact quantities stay behind admin RLS. After it runs, owners should record their physical counts in **Admin → Inventory**.
 4. Run `supabase/migrations/20261221_product_management.sql` after the inventory migration. It adds material, discount pricing, negotiation, featured and new-arrival fields without altering existing product data. The existing product RLS continues to restrict changes to authenticated admins.
 5. Run `supabase/migrations/20261222_sales.sql` after the product and inventory migrations. It adds an admin-only sales ledger and the atomic `record_sale` RPC. Recording a sale writes the sale, creates its stock movement, and reduces the chosen size/colour quantity in one transaction; WhatsApp enquiries do not alter stock. The migration is additive and keeps sale snapshots if a product is later removed.
-6. In Supabase Authentication, create a login for each owner. Grant the `admin` app metadata role to each account from the SQL Editor, replacing the emails below:
-
-   ```sql
-   update auth.users
-   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
-   where email in ('owner-one@example.com', 'owner-two@example.com');
-   ```
-
-   App metadata is controlled by Supabase and cannot be changed by the signed-in user. Ask each owner to sign out and back in after granting the role so their session receives the updated claim.
-7. In **Authentication → URL Configuration**, set the Site URL to `https://<github-username>.github.io/oorja/`. Add that same address to the Redirect URLs list.
-8. Add the Supabase project URL and publishable key to local `.env.local` for local testing.
+6. Create the first owner account in **Authentication → Users → Add user → Send invitation**. Enter the owner's email and send the invite. The owner sets their password using the email link; there is no public signup form and no password is stored in this repository.
+7. Open the Supabase SQL Editor, paste `supabase/setup_first_admin.sql`, replace its `owner_email` placeholder with the invited email, then run it. Repeat for each owner account. The script only merges `{"role":"admin"}` into Supabase's server-managed `raw_app_meta_data`; it does not modify RLS policies or require a service-role key.
+8. Ask the owner to sign in at `/oorja/admin` using the invited email and their newly created password. If they already had a session open, sign out and back in so Supabase issues a token containing the new admin role.
+9. In **Authentication → URL Configuration**, set the Site URL to `https://<github-username>.github.io/oorja/`. Add that same address to the Redirect URLs list.
+10. Add the Supabase project URL and publishable key to local `.env.local` for local testing.
 
 The browser bundle only receives the public publishable key. RLS controls product visibility and owner mutations. Public visitors can read available, unsold items; authenticated admins can manage all products and upload/delete images. The service role key must never be exposed.
 
